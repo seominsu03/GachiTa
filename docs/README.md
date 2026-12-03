@@ -18,6 +18,7 @@
 - [오류와 해결 기록](AI_DEVELOPMENT_LOG.md)
 - [실행 안내](RUN_GUIDE.md)
 - [화면 목록](SCREEN_MAP.md)
+- [최종보고서 실제 구현 화면](IMPLEMENTATION_SCREENSHOTS.md)
 - [역할 분담](team_roles.md)
 - [공통 개발 규칙](../GachiTa_COMMON_DEV_RULES.md)
 - [프로젝트 소개](../README.md)
