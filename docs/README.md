@@ -14,6 +14,7 @@
 
 ## 서민수 (`seominsu03`)가 처음 추가한 문서
 
+- [서민수 담당 구현·통합 작업 정리](SEOMINSU_WORK_SUMMARY.md)
 - [오류와 해결 기록](AI_DEVELOPMENT_LOG.md)
 - [실행 안내](RUN_GUIDE.md)
 - [화면 목록](SCREEN_MAP.md)

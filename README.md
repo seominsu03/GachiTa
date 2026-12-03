@@ -11,6 +11,7 @@
 - [A 담당 구현 및 B 연결 안내](docs/TEAM_A_HANDOFF.md)
 - [구현 화면](docs/SCREEN_MAP.md)
 - [김동민·서민수 역할 분담](docs/team_roles.md)
+- [서민수 담당 구현·통합 작업 정리](docs/SEOMINSU_WORK_SUMMARY.md)
 - [공통 개발 규칙](GachiTa_COMMON_DEV_RULES.md)
 
 실제 작업 폴더는 이 README가 있는 저장소입니다. 바탕 화면의 별도 Gachita 정적 웹 골격과 혼용하지 않습니다.
