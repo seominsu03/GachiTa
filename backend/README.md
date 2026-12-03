@@ -1,6 +1,6 @@
 # GachiTa 서버
 
-Java 21 / Spring Boot 3.5.16 / Spring Security / JPA / MySQL. 회원·택시방·참여·탑승 확인·자동차 경로·정산 REST API를 제공합니다.
+Java 21 / Spring Boot 3.5.16 / Spring Security / JPA / MySQL. 회원·택시방·참여·탑승 확인·자동차 경로·가상 운행·정산과 서버 저장형 채팅·동승 이력·후기·친구·신고 REST API를 제공합니다. 실제 택시 배차와 앱 내 결제는 구현하지 않았습니다.
 
 - [실행 안내](../docs/RUN_GUIDE.md)
 - [API 명세](../docs/API_SPEC.md)

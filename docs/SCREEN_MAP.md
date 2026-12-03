@@ -1,6 +1,6 @@
 # 구현 화면과 담당 범위
 
-갱신일: 2026-11-27. 화면 번호는 docs/team_roles.md 기준입니다. 상태는 통합된 `dev` 코드 기준입니다.
+갱신일: 2026-12-03. 화면 번호는 docs/team_roles.md 기준입니다. 상태는 `main`에 병합된 코드 기준입니다.
 
 | 화면 | 실제 Expo Router 파일 | 상태 |
 |---|---|---|
@@ -19,6 +19,11 @@
 | 수령 현황 | src/app/rooms/[roomId]/settlement/status.tsx | 방장 받았음 확인 |
 | 정산 완료 | src/app/rooms/[roomId]/settlement/complete.tsx | 미수령이 있으면 현황 화면으로 표시 |
 | 마이페이지 S-22 | src/app/(tabs)/mypage.tsx | 내 정보와 동승 이력·후기·친구·신고 메뉴, 로그아웃 |
+| 동승 이력 | src/app/history/index.tsx, src/app/history/[rideId].tsx | 본인 기록 목록·상세, 완료 이력 숨김 |
+| 후기·평가 | src/app/reviews/index.tsx, src/app/reviews/create.tsx | 완료된 동승의 후기 조회·작성 |
+| 친구 | src/app/friends/index.tsx, src/app/friends/[userId].tsx | 사용자 검색·친구 요청·수락·삭제·프로필 |
+| 신고 | src/app/reports/index.tsx, src/app/reports/create.tsx, src/app/reports/complete.tsx | 사용자 신고 접수·본인 내역 |
+| 가상 운행 | src/app/rooms/[roomId]/taxi.tsx | 방장의 단계 전환, 참여자의 상태 조회 |
 | 디자인 예시 | src/app/preview.tsx | 실제 계정·서버와 분리한 샘플 |
 
 실제 화면은 공통 RoomRoute/RoomScreens/SettlementScreens 컴포넌트를 재사용합니다. 웹의 /preview는 시안 점검용이며 서버 구현 완료를 뜻하지 않습니다.
