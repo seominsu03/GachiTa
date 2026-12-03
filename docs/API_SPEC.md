@@ -1,6 +1,6 @@
 # 같이타 API
 
-이번 구현은 기존 공통 규칙의 `/api/v1/auth/signup`, `/api/v1/auth/login`, `/api/v1/users/me`를 유지한다. 요청자의 요구대로 닉네임·아이디·비밀번호를 사용한다. 기존 타입 파일이 비어 있어 아래 인증 타입을 추가했으며, 인증 외 방·참여·정산 API는 아래 표를 참고한다.
+현재 `main`의 API는 인증·택시방·참여·탑승 확인·가상 운행·정산뿐 아니라 채팅, 동승 이력·후기, 친구·신고를 포함한다. 아래 날짜와 브랜치가 붙은 절은 기능을 추가하던 당시의 기록이다. 현재 동작은 각 절의 최신 설명과 아래의 현재 API 표를 함께 확인한다.
 
 ## 공통 응답과 인증
 
@@ -146,8 +146,8 @@ GET /api/v1/rooms는 기존 destination 조건에 선택 조건 origin과 period
 - DELETE /api/v1/rooms/{roomId}, 성공 응답 data는 null입니다.
 - 두 요청 모두 세션·CSRF 인증과 방장 권한을 확인하고, 참여 승인과 같은 방 행 잠금을 사용합니다.
 - 정원은 방장 포함 2~4명입니다. 정원 변경은 출발 시간이 지나지 않은 RECRUITING 방에서만 가능하며 현재 확정 인원보다 줄이면 CAPACITY_BELOW_PARTICIPANTS(409)입니다. 현재 인원이 정원을 모두 채운 상태에서는 정원을 다시 늘리는 요청도 ROOM_FULL(409)로 거절합니다. 대기 신청은 확정 인원에 포함하지 않습니다.
-- 삭제는 RECRUITING 방에서만 허용합니다. 출발 시간이 지난 모집방도 정리할 수 있습니다. 탑승 확인·운행·정산 단계에서는 변경과 삭제를 차단합니다.
-- 삭제는 RoomStatus.CANCELLED로 표시하는 논리 삭제입니다. 활성 참여 신청은 ParticipationStatus.CANCELLED로 전환하고 방을 검색·내 동승방에서 제외합니다. 상세 및 참여 목록은 404를 반환합니다. 물리 기록과 외래 키는 보존합니다.
+- RECRUITING 방 삭제는 출발 시간이 지나도 허용합니다. 정산 완료된 COMPLETED 방은 방장이 자기 목록에서 숨길 수 있습니다. 탑승 확인·운행·정산 진행 중에는 삭제를 차단합니다.
+- 모집 중 방의 삭제는 RoomStatus.CANCELLED로 표시하는 논리 삭제입니다. 활성 참여 신청은 ParticipationStatus.CANCELLED로 전환하고 방을 검색·내 동승방에서 제외합니다. 상세 및 참여 목록은 404를 반환합니다. 정산 완료 방은 방장 개인 목록에서만 숨기며 다른 참여자의 동승 이력은 유지합니다. 완료 후 7일이 지나면 방은 목록에서 자동 정리되지만 완료 이력은 별도로 조회할 수 있습니다.
 - 공통 RoomStatus에 CANCELLED를 추가했습니다. 현재 MySQL 스키마의 status VARCHAR(30)은 그대로 사용하며 신규 컬럼이나 테이블은 추가하지 않습니다. 다른 환경에서 native ENUM 스키마를 따로 사용한다면 허용 상태를 검토해야 합니다.
 - 실제 요금은 정원(capacity)이 아닌 확정된 탑승 인원으로 나눕니다. 예: 정원 4명, 실제 방장+동승자 2명이면 24,000원은 1인 12,000원입니다.
 
@@ -166,9 +166,9 @@ GET /api/v1/rooms는 기존 destination 조건에 선택 조건 origin과 period
 
 - 장소 변경은 출발 전 RECRUITING 방의 방장만 가능하며, 승인된 참가자와 대기 신청자가 모두 없어야 합니다. 참가자나 대기 신청자가 있으면 `ROOM_HAS_APPLICANTS`(409)입니다.
 - 경로 조회는 서버의 `KAKAO_REST_API_KEY`로 카카오모빌리티 API를 호출합니다. 키 누락은 `ROUTE_KEY_MISSING`(503), 요청 한도 초과는 `ROUTE_QUOTA_EXCEEDED`(503), 경로 없음은 `ROUTE_NOT_FOUND`(422)로 구분합니다. 지도에서 위치를 다시 고르면 경로를 새로 조회합니다.
-- 탑승 확인은 서버 기준 60초 동안 진행합니다. 미응답 참가자는 시간 초과로 퇴장하며 같은 방에 다시 신청할 수 없습니다. 채팅 메시지는 아직 기기 간 전송·서버 저장되지 않습니다.
+- 탑승 확인은 서버 기준 60초 동안 진행합니다. 미응답 참가자는 시간 초과로 퇴장하며 같은 방에 다시 신청할 수 없습니다. 채팅 메시지는 아래 서버 API에 저장·조회합니다.
 
-## 가상 택시 운행 (`feature/taxi-integration`, dev 병합 전)
+## 가상 택시 운행 (현재 `main`에 병합)
 
 두 경로 모두 세션 인증이 필요하며 POST 요청에는 CSRF 헤더가 필요합니다.
 
@@ -188,3 +188,24 @@ GET /api/v1/rooms는 기존 destination 조건에 선택 조건 origin과 period
 - GET /api/v1/search-places?query=장소명: 카카오 Local API 결과 중 주소가 서울 또는 경기인 장소만 반환. [{name,address,latitude,longitude}]. 2~100자. 현재 서버의 KAKAO_REST_API_KEY 재사용. 키 미설정은 503 PLACE_KEY_MISSING, 공급자 오류는 502 PLACE_PROVIDER_ERROR.
 - GET /api/v1/search-places/region?latitude=...&longitude=...: 카카오 행정구역 조회로 서울/경기도 여부 확인. 기존 API는 유지하지만 현재 앱의 택시방 검색에서는 호출하지 않는다.
 - 2026-11-26부터 앱의 주변 택시방 검색은 장소 검색 결과에서 선택한 좌표만 사용한다. 앱은 GPS 위치 권한을 요청하지 않는다.
+
+## 현재 `main`의 채팅·이력·후기·친구·신고 API
+
+아래 경로는 기존 세션 인증을 사용하며 POST·DELETE에는 CSRF 헤더가 필요합니다. 상세 권한과 입력 제한은 각 Controller·Service 구현을 기준으로 합니다.
+
+| 메서드 | 경로 | 기능 |
+|---|---|---|
+| GET·POST | `/api/v1/rooms/{roomId}/messages` | 참여 권한을 확인해 채팅 기록 조회(`after` 선택)·메시지 저장 |
+| GET | `/api/v1/history` | 본인의 동승 이력 목록 |
+| GET·DELETE | `/api/v1/history/{roomId}` | 완료된 동승의 상세 조회·본인 목록에서 숨김 |
+| GET·POST | `/api/v1/rooms/{roomId}/reviews` | 해당 방 후기 조회·작성 |
+| GET | `/api/v1/reviews/mine` | 본인이 작성한 후기 조회 |
+| GET | `/api/v1/friends` | 친구·받은 요청·보낸 요청 목록 |
+| GET | `/api/v1/friends/search?query=...` | 아이디 기준 사용자 검색 |
+| GET | `/api/v1/friends/users/{userId}` | 친구 후보 프로필 조회 |
+| POST | `/api/v1/friends/requests` | 친구 요청 |
+| POST | `/api/v1/friends/requests/{friendshipId}/accept` | 받은 요청 수락 |
+| DELETE | `/api/v1/friends/{friendshipId}` | 친구 또는 요청 삭제 |
+| GET·POST | `/api/v1/reports` | 본인 신고 내역 조회·신고 접수 |
+
+열린 채팅방의 앱은 약 2초 간격으로 새 메시지를 조회합니다. 외부 채팅 서비스나 WebSocket은 사용하지 않습니다. 신고는 접수·저장까지 구현됐고 관리자 검토·제재 기능은 없습니다. 후기·평점의 매너온도 자동 반영도 구현되지 않았습니다.
