@@ -549,6 +549,14 @@ MySQL 테이블명은 `snake_case`를 사용한다.
 | `room_bans` | 동일 방 재참여 제한 |
 | `settlements` | 택시비 정산 |
 | `settlement_receipts` | 사용자별 수령 상태 |
+| `room_completions` | 완료된 방의 정리 시점 기록 |
+| `chat_messages` | 서버 저장 채팅 메시지 |
+| `ride_history_hides` | 사용자별 동승 이력 숨김 |
+| `ride_reviews` | 동승 후기·평점 |
+| `friendships` | 친구 요청·관계 |
+| `user_reports` | 사용자 신고 접수 |
+
+실제 테이블 정의와 적용 순서는 [`backend/src/main/resources/db/migrations/`](backend/src/main/resources/db/migrations/) 및 [`schema.sql`](backend/src/main/resources/schema.sql)을 확인한다.
 
 ## 10.2 컬럼명
 
